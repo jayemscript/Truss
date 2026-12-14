@@ -109,7 +109,7 @@ function Assert-ReleaseTagAndGithubState {
     if ($localTag.ExitCode -eq 0) { throw "Local tag '$($Release.Tag)' already exists. Resolve the conflict before publishing." }
     $tagResult = Invoke-GitReadOnly -ArgumentList @('ls-remote', '--tags', 'origin', "refs/tags/$($Release.Tag)") -AllowedExitCodes @(0, 2)
     if (-not [string]::IsNullOrWhiteSpace(($tagResult.Output -join ''))) { throw "Remote tag '$($Release.Tag)' already exists. Resume the matching release or resolve the conflict manually." }
-    $releaseResult = Get-ProcessResult -FilePath 'gh' -ArgumentList @('release', 'view', $Release.Tag, '--repo', $script:RepositorySlug, '--json', 'tagName,title') -WorkingDirectory $script:RepoRoot -Environment @{ GH_PROMPT_DISABLED = '1' }
+    $releaseResult = Get-ProcessResult -FilePath 'gh' -ArgumentList @('release', 'view', $Release.Tag, '--repo', $script:RepositorySlug, '--json', 'tagName,name') -WorkingDirectory $script:RepoRoot -Environment @{ GH_PROMPT_DISABLED = '1' }
     if ($releaseResult.ExitCode -eq 0) { throw "A GitHub Release for '$($Release.Tag)' already exists. Resume the matching release or resolve the conflict manually." }
     $message = $releaseResult.Output -join ' '
     if ($message -notmatch '(?i)release not found|HTTP 404|not found') { throw "Could not check GitHub Release state for '$($Release.Tag)'. Verify GitHub CLI access and network connectivity." }

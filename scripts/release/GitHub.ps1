@@ -64,11 +64,11 @@ function Ensure-GithubRelease {
     param([Parameter(Mandatory)][psobject] $State)
     $notesPath = Get-GithubReleaseNotesPath -State $State
     $expectedBody = ([IO.File]::ReadAllText($notesPath) -replace "`r`n", "`n").Trim()
-    $view = Get-ProcessResult -FilePath 'gh' -ArgumentList @('release', 'view', $State.Tag, '--repo', $script:RepositorySlug, '--json', 'tagName,title') -WorkingDirectory $script:RepoRoot -Environment @{ GH_PROMPT_DISABLED = '1' }
+    $view = Get-ProcessResult -FilePath 'gh' -ArgumentList @('release', 'view', $State.Tag, '--repo', $script:RepositorySlug, '--json', 'tagName,name') -WorkingDirectory $script:RepoRoot -Environment @{ GH_PROMPT_DISABLED = '1' }
     if ($view.ExitCode -eq 0) {
         try { $existing = ($view.Output -join "`n") | ConvertFrom-Json }
         catch { throw "Could not interpret the existing GitHub Release for '$($State.Tag)'." }
-        if ($existing.tagName -ne $State.Tag -or $existing.title -ne $State.Title) { throw "A conflicting GitHub Release already exists for '$($State.Tag)'." }
+        if ($existing.tagName -ne $State.Tag -or $existing.name -ne $State.Title) { throw "A conflicting GitHub Release already exists for '$($State.Tag)'." }
         $bodyView = Get-ProcessResult -FilePath 'gh' -ArgumentList @('release', 'view', $State.Tag, '--repo', $script:RepositorySlug, '--json', 'body') -WorkingDirectory $script:RepoRoot -Environment @{ GH_PROMPT_DISABLED = '1' }
         if ($bodyView.ExitCode -ne 0) { throw "Could not verify the existing GitHub Release body for '$($State.Tag)'." }
         try { $existingBody = (($bodyView.Output -join "`n") | ConvertFrom-Json).body }

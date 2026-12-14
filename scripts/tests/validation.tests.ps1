@@ -12,6 +12,7 @@ $script:GitFacts = @{
 }
 $script:GitCalls = [Collections.Generic.List[string]]::new()
 $script:GithubReleaseExists = $false
+$script:GithubArguments = @()
 
 function Invoke-GitReadOnly {
     param([string[]] $ArgumentList, [int[]] $AllowedExitCodes = @(0))
@@ -38,6 +39,7 @@ function Invoke-GitReadOnly {
 
 function Get-ProcessResult {
     param([string] $FilePath, [string[]] $ArgumentList, [string] $WorkingDirectory, [hashtable] $Environment = @{})
+    $script:GithubArguments = $ArgumentList
     if ($script:GithubReleaseExists) { return [pscustomobject]@{ ExitCode = 0; Output = @('{"tagName":"v0.2.0"}') } }
     return [pscustomobject]@{ ExitCode = 1; Output = @('release not found') }
 }
@@ -69,6 +71,7 @@ $script:GitFacts.RemoteCommit = 'commit-123'
 $script:GitCalls.Clear()
 Assert-ReleaseTagAndGithubState -Release $release
 if ($script:GitCalls[0] -ne 'show-ref') { throw 'The local tag check must run before remote tag checks.' }
+if ($script:GithubArguments -notcontains 'tagName,name') { throw 'The GitHub release preflight must request the supported tagName and name JSON fields.' }
 
 $script:GitFacts.LocalTag = $true
 $script:GitCalls.Clear()
