@@ -1,0 +1,29 @@
+[package]
+name = "truss-rs-cli"
+version = "0.1.0"
+edition = "2024"
+description = "A CLI for generating Rust backend applications with Axum"
+license = "Apache-2.0"
+repository = "https://github.com/jayemscript/Truss"
+readme = "README.md"
+include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/.gitignore", "/Makefile", "/src/**", "/test/**", "/docs/**"]
+
+[workspace]
+resolver = "3"
+
+[[bin]]
+name = "truss"
+path = "src/main.rs"
+
+[[test]]
+name = "cli"
+path = "test/cli.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
