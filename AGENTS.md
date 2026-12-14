@@ -4,7 +4,7 @@ Truss is a NestJS-inspired Rust backend framework and CLI built on Axum, Tokio, 
 
 ## Start with the requested milestone
 
-- Read [the versioned roadmap](nestjs-inspired-rust-framework-roadmap.md), then inspect the workspace, current changes, and existing conventions. Use the milestone requested by the user. If no milestone is specified and the task is to continue implementation, start with the earliest unfinished roadmap milestone.
+- Read [the versioned roadmap](/docs/nestjs-inspired-rust-framework-roadmap.md), then inspect the workspace, current changes, and existing conventions. Use the milestone requested by the user. If no milestone is specified and the task is to continue implementation, start with the earliest unfinished roadmap milestone.
 - Use the roadmap's completion criteria to define the work. Keep later milestones out of the current patch unless the user requests them or a small, necessary dependency belongs in the patch.
 - Implement through the project's normal entry points. For the CLI, verify what a developer actually gets from the generated project. For the framework, exercise the public API from a consumer or the reference app.
 - Resolve routine implementation choices and continue through verification. Preserve unrelated user changes and existing public behavior outside the requested scope.
