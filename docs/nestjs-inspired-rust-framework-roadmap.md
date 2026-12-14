@@ -1,6 +1,6 @@
 # Truss Framework Roadmap
 
-Truss is a NestJS-inspired Rust backend framework and CLI built on Axum, Tokio, and Tower. The v0.1.0 CLI generates a standalone, runnable Axum service. The framework grows through small, interoperable Cargo packages.
+Truss is a NestJS-inspired Rust backend framework and CLI built on Axum, Tokio, and Tower. The v0.1.0 CLI is preserved as source history. The v0.2.0 source workspace adds the framework facade, module contracts, Axum adapter, and modular application generator. Crates.io publication remains pending.
 
 This file is the roadmap index. Each release has a separate document with its deliverables, checklist, and acceptance criteria. The documentation website reads this index and those release files to display the roadmap.
 
@@ -25,7 +25,7 @@ This file is the roadmap index. Each release has a separate document with its de
 
 Keep the existing `truss-rs-cli` package at the repository root. Its executable remains `truss`, and `cargo install --path . --locked` remains the source-install workflow. Add framework workspace members under `crates/` when their roadmap milestone begins.
 
-The public application package is planned as `truss-rs`, with the Rust library target named `truss`, so applications can use `use truss::prelude::*;`. It will re-export common APIs and enable Axum support by default. Applications and extensions can use `truss-rs-core` for framework-neutral types and `truss-rs-axum` for HTTP integration. Core remains independent of HTTP.
+The public application package is `truss-rs`, with the Rust library target named `truss`, so applications can use `use truss::prelude::*;`. It re-exports common APIs and enables Axum support by default. Applications and extensions can use `truss-rs-core` for framework-neutral types and `truss-rs-axum` for HTTP integration. Core remains independent of HTTP. These v0.2.0 packages are implemented in the repository and await publication.
 
 Community extensions are ordinary Rust packages. They depend on documented public APIs and register explicitly. Names such as `acme-truss-mailer` are examples only and belong to their authors. Dynamic plugin loading is outside this roadmap.
 
@@ -44,7 +44,7 @@ Community extensions are ordinary Rust packages. They depend on documented publi
 | `truss-rs-websocket` | WebSocket adapter | v0.8.0 |
 | `truss-rs-microservices` | Message transport and headless runtime | v0.9.0 |
 
-Registry names can change. Recheck availability before publication. `truss` and `truss-cli` are already used by other crates, so these are avoided.
+Registry names can change. Recheck availability before publication. The four v0.2.0 packages are source-available and have not yet been confirmed published. `truss` and `truss-cli` are already used by other crates, so these are avoided.
 
 ## Dependency direction
 
@@ -64,7 +64,7 @@ flowchart TD
 
 ## Versioning and publication
 
-Keep tightly coupled official packages on the same milestone version through v1.0. Use Cargo workspace dependencies, a shared lockfile, and versioned path dependencies during workspace development. Publish dependencies before packages that consume them. Generated applications must build without repository-relative paths.
+Keep tightly coupled official packages on the same milestone version through v1.0. Use Cargo workspace dependencies, a shared lockfile, and versioned path dependencies during workspace development. Publish dependencies before packages that consume them. Generated applications must build without repository-relative paths. Keep registry installation examples marked pending until each package is confirmed available.
 
 Registry installation examples stay labeled planned until publication. Recheck package availability before release. Crate publication and release tags require a separate, explicit release request.
 

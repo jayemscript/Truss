@@ -1,20 +1,32 @@
 [package]
 name = "truss-rs-cli"
-version = "0.1.0"
-edition = "2024"
-description = "A CLI for generating Rust backend applications with Axum"
-license = "Apache-2.0"
-repository = "https://github.com/jayemscript/Truss"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Command-line tools for creating Truss applications and generating feature modules"
 readme = "README.md"
-include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/CONTRIBUTING.md", "/SECURITY.md", "/CHANGELOG.md", "/LICENSE", "/.gitignore", "/Makefile", "/src/**", "/test/**", "/docs/**"]
+documentation = "https://docs.rs/truss-rs-cli"
+keywords = ["cli", "axum", "web", "framework"]
+categories = ["command-line-utilities", "web-programming"]
+include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/src/**"]
 
 [workspace]
 resolver = "3"
 members = ["crates/*"]
 exclude = ["examples/messages-feature", "examples/modular-app"]
 
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/jayemscript/Truss"
+rust-version = "1.85"
+
 [workspace.dependencies]
 axum = "0.8"
+serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
 truss-rs-core = { path = "crates/truss-rs-core", version = "0.2.0" }
 truss-rs-axum = { path = "crates/truss-rs-axum", version = "0.2.0" }
@@ -23,10 +35,20 @@ tower = { version = "0.5", features = ["util"] }
 [[bin]]
 name = "truss"
 path = "src/main.rs"
+# The CLI has user documentation in README.md; reserve Rustdoc's `truss` path for the facade.
+doc = false
 
 [[test]]
 name = "cli"
 path = "test/cli.rs"
+
+[[test]]
+name = "generation"
+path = "test/generation.rs"
+
+[[test]]
+name = "module_generation"
+path = "test/module_generation.rs"
 
 [dependencies]
 anyhow = "1"

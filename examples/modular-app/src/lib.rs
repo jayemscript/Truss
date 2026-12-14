@@ -1,36 +1,44 @@
-use truss::http::axum::{
-    Router, extract::Request, middleware, middleware::Next, response::Response, routing::get,
-};
+use std::sync::Arc;
+
+use truss::http::axum::{Router, extract::Request, middleware, middleware::Next, response::Response, routing::get};
 use truss::prelude::*;
 
-use messages_feature::MessagesModule;
+use messages_feature::{MessagesModule, MessagesService};
 
-struct HealthModule;
+struct HealthModule {
+    messages: Arc<MessagesService>,
+}
+
+impl HealthModule {
+    fn new(messages: Arc<MessagesService>) -> Self {
+        Self { messages }
+    }
+}
 
 impl Module for HealthModule {
     fn metadata(&self) -> ModuleMetadata {
-        ModuleMetadata::new("health")
+        ModuleMetadata::new("health").import_export::<MessagesService>("messages")
     }
 }
 
 impl HttpModule for HealthModule {
-    fn route_specs(&self) -> Vec<RouteSpec> {
-        health_controller().route_specs().to_vec()
+    fn controllers(&self) -> Vec<Controller> {
+        let messages = Arc::clone(&self.messages);
+        vec![Controller::new("").get(
+            "/health",
+            get(move || {
+                let messages = Arc::clone(&messages);
+                async move { messages.health_status() }
+            }),
+        )]
     }
-
-    fn router(&self) -> Router {
-        health_controller().router()
-    }
-}
-
-fn health_controller() -> Controller {
-    Controller::new("").route("GET", "/health", get(|| async { "ok" }))
 }
 
 pub fn app() -> Result<Router, AppBuildError> {
+    let messages_service = Arc::new(MessagesService);
     Ok(AppBuilder::new()
-        .module(HealthModule)
-        .module(MessagesModule)
+        .module(HealthModule::new(Arc::clone(&messages_service)))
+        .module(MessagesModule::new(messages_service))
         .router(Router::new().route("/plain", get(|| async { "plain Axum route" })))
         .build()?
         .layer(middleware::from_fn(pass_through)))

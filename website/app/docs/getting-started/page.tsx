@@ -1,3 +1,24 @@
-import type { Metadata } from "next";import { DocsArticle } from "@/components/docs/docs-article";import { Section } from "@/components/docs/docs-section";import { Code } from "@/components/code-block";
-export const metadata:Metadata={title:"Getting started"};
-export default function Page(){return <DocsArticle path="/docs/getting-started" title="Getting started" description="Install Truss v0.1.0, generate your first app, and verify its health endpoint."><Section title="Prerequisites"><p>Install Rust and Cargo, then open a terminal. GNU Make is optional.</p></Section><Section title="Install Truss from source"><p>The v0.1.0 CLI package is <code>truss-rs-cli</code>. Install it from a clean checkout. Crates.io installation is planned and not available yet.</p><Code code={'git clone https://github.com/jayemscript/Truss.git\ncd Truss\ncargo install --path . --locked\ntruss --version'}/></Section><Section title="Try it outside the checkout"><p>Generate the project in a separate folder so it proves the starter does not depend on the Truss source tree.</p><Code code={'cd ..\ntruss new my-app\ncd my-app\ncargo run'}/><p>Or let Truss generate and launch it with <code>truss new my-app --run</code>.</p></Section><Section title="Check the endpoint"><p>The starter listens on <code>127.0.0.1:3000</code>.</p><Code code={'curl http://127.0.0.1:3000/health\n# {"status":"ok"}'}/></Section><Section title="Configure the listener"><p>Set <code>HOST</code> and <code>PORT</code> before launching.</p><Code language="powershell" code={'$env:HOST = "127.0.0.1"\n$env:PORT = "3100"\ncargo run'}/><Code language="bash" code={'HOST=127.0.0.1 PORT=3100 cargo run'}/></Section><Section title="Optional Make commands"><p>Generated projects provide <code>make dev</code>, <code>make prod</code>, <code>make build</code> and <code>make test</code>. These require GNU Make. Their equivalents are <code>cargo run</code>, <code>cargo run --release</code>, <code>cargo build --release</code> and <code>cargo test</code>.</p></Section></DocsArticle>}
+import type { Metadata } from "next";
+import { DocsArticle } from "@/components/docs/docs-article";
+import { Section } from "@/components/docs/docs-section";
+import { Code } from "@/components/code-block";
+import { getReleaseMetadata } from "@/lib/content";
+
+export const metadata: Metadata = { title: "Getting started" };
+
+export default function Page() {
+  const { version, publication } = getReleaseMetadata();
+  return (
+    <DocsArticle path="/docs/getting-started" title="Getting started" description={`Install the Truss ${version} CLI, generate an application and run its health endpoint.`}>
+      <Section title="Prerequisites"><p>Install Rust and Cargo. GNU Make is optional. The generated application runs locally and does not require a Truss account.</p></Section>
+      <Section title="Install Truss from source">
+        <p>The <code>truss-rs-cli</code> package provides the <code>truss</code> executable. Crates.io installation is currently marked <strong>{publication.status.toLowerCase()}</strong>. Until publication, install from a checkout.</p>
+        <p>From the Truss repository root, install the CLI with:</p><Code code={'cargo install --path . --locked\ntruss --version'} />
+      </Section>
+      <Section title="Generate an application"><p>The default starter uses Truss modules. Use the generated project from its own directory.</p><Code code={'truss new my-api\ncd my-api\ncargo run'} /><p>To generate and launch in one step, run <code>truss new my-api --run</code>.</p></Section>
+      <Section title="Run the health check"><p>The generated application listens on <code>127.0.0.1:3000</code> by default. Its health route returns a JSON status.</p><Code code={'curl http://127.0.0.1:3000/health\n# {"status":"ok"}'} /></Section>
+      <Section title="Standalone Axum mode"><p>Choose standalone mode when you want a plain Axum starter without Truss module APIs.</p><Code code={'truss new my-api --standalone\ncd my-api\ncargo run'} /></Section>
+      <Section title="Published packages"><p>All packages remain labeled pending until a release confirms registry availability. Check the <a href="/docs/packages">package catalog</a> before using a registry install command.</p><Code code={'cargo install --path . --locked\n# After publication:\ncargo install truss-rs-cli --locked'} /></Section>
+    </DocsArticle>
+  );
+}

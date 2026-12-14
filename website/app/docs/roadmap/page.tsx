@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { DocsArticle } from "@/components/docs/docs-article";
 import { Section } from "@/components/docs/docs-section";
-import { getRoadmap } from "@/lib/content";
+import { getRoadmap, getReleaseMetadata } from "@/lib/content";
 export const metadata: Metadata = { title: "Roadmap" };
 export default function Page() {
   const releases = getRoadmap();
+  const { version, publication } = getReleaseMetadata();
   return (
     <DocsArticle
       path="/docs/roadmap"
       title="Roadmap"
-      description="The planned path from a starter CLI to a multi-crate Rust backend framework."
+      description={`Milestones for the Truss framework. The current release is v${version} and is ${publication.status.toLowerCase()}.`}
     >
       <Section title="Release overview">
         <p>
@@ -28,10 +29,10 @@ export default function Page() {
                 <div className="roadmap-detail-top">
                   <span className="roadmap-version">{r.version}</span>
                   <span
-                    className={`release-status ${r.version === "v0.1.0" ? "release-current" : ""}`}
+                    className={`release-status ${r.isCurrent ? "release-current" : ""}`}
                   >
                     {r.status}
-                    {r.status === "Planned" ? " · WIP" : ""}
+                    {!r.isCurrent && r.status === "Planned" ? " · WIP" : ""}
                   </span>
                 </div>
                 <h3>{r.title}</h3>

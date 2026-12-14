@@ -7,36 +7,13 @@ export const metadata: Metadata = { title: "Concepts" };
 
 export default function Page() {
   return (
-    <DocsArticle
-      path="/docs/concepts"
-      title="Concepts"
-      description="Learn how Truss will organize framework code, applications, and third-party extensions."
-    >
-      <Section title="Truss today">
-        <p>The v0.1.0 CLI creates a standalone Axum application. Axum handles HTTP routing, Tokio runs the asynchronous server, Serde serializes JSON, and tracing reports server activity. Framework crates and public module APIs are planned for v0.2.0.</p>
-      </Section>
-      <Section title="Cargo packages and crates">
-        <p>A Cargo package is a project described by a <code>Cargo.toml</code>. A package can contain library and binary crates. A published library package is added as a Cargo dependency, then imported in Rust by its library target name.</p>
-        <p>Truss plans to publish the <code>truss-rs</code> package with its library target named <code>truss</code>. The planned application import is:</p>
-        <Code language="rust" code={'use truss::prelude::*;'} />
-        <p>These package names are planned and have not been published. The existing CLI package is <code>truss-rs-cli</code>, and its executable is <code>truss</code>.</p>
-      </Section>
-      <Section title="Planned workspace">
-        <p>The CLI stays at the repository root. Framework libraries will be added under <code>crates/</code> as each release needs them.</p>
-        <Code language="text" code={'Truss/\n├── Cargo.toml          # workspace and current CLI package\n├── src/                 # CLI and embedded starter\n└── crates/\n    ├── truss-rs/        # public application facade\n    ├── truss-rs-core/   # framework contracts\n    └── truss-rs-axum/   # Axum integration'} />
-        <p>The core package will stay independent of HTTP. The facade will re-export common types and provide the planned <code>truss::prelude</code>. Axum support will be available by default through the HTTP adapter.</p>
-      </Section>
-      <Section title="External feature crates">
-        <p>From v0.2.0, another library crate will be able to implement a Truss feature module through public Rust APIs and register it in an application. The reference example will compose its local <code>HealthModule</code> with an independently authored <code>MessagesModule</code>.</p>
-        <p>Extensions use regular Cargo dependencies and explicit registration. Their authors control their package names and releases. Names such as <code>acme-truss-mailer</code> are examples only. Dynamic plugin loading is outside the plan.</p>
-        <span className="wip-label">WIP · V0.2.0</span>
-      </Section>
-      <Section title="Routes in the v0.1.0 starter">
-        <Code language="rust" code={'#[derive(Serialize)]\nstruct HealthResponse { status: &\'static str }\n\nasync fn health() -> Json<HealthResponse> {\n    Json(HealthResponse { status: "ok" })\n}\n\npub fn router() -> Router {\n    Router::new().route("/health", get(health))\n}'} />
-      </Section>
-      <Section title="Package versioning">
-        <p>Official framework packages are planned to share milestone versions through v1.0. Optional integrations will remain separate packages. Package names must be rechecked before publication. See the per-release roadmap for the proposed package list and dependencies.</p>
-      </Section>
+    <DocsArticle path="/docs/concepts" title="Concepts" description="How Truss applications combine modules, controllers, services and the Axum ecosystem.">
+      <Section title="The application"><p>A Truss application has a small composition root. It registers modules, builds the application router and starts the HTTP server. The generated project owns this code, so application setup remains visible and editable.</p><Code language="rust" code={'use truss::prelude::*;\n\nlet router = AppBuilder::new()\n    .module(HealthModule)\n    .build()?;'} /></Section>
+      <Section title="Modules"><p>A module groups a feature and declares its name and module dependencies. The core module graph validates registrations and reports missing imports or cycles before serving requests.</p><p>See <a href="/docs/modules">Modules</a> for the declaration and registration guide.</p></Section>
+      <Section title="Controllers and routes"><p>Controllers group HTTP routes under a prefix. Route declarations provide metadata used during startup validation, while handlers keep Axum extractors and response types.</p><p>See <a href="/docs/controllers">Controllers</a> for route composition and conflict behavior.</p></Section>
+      <Section title="Services"><p>Services are ordinary Rust values. Applications connect dependencies explicitly through constructors, keeping ownership and lifetimes visible in application code.</p><p>Automatic provider resolution and container-managed lifetimes are planned for a later milestone. See <a href="/docs/services">Services</a>.</p></Section>
+      <Section title="Package boundaries"><p><code>truss-rs-core</code> owns HTTP-independent module contracts. <code>truss-rs-axum</code> integrates those contracts with Axum. <code>truss-rs</code> provides the application-facing facade and prelude. The <code>truss-rs-cli</code> package installs the <code>truss</code> command.</p><p>The current release is still pending publication. See the <a href="/docs/packages">package catalog</a>.</p></Section>
+      <Section title="Roadmap status"><p>Procedural macros, dependency injection, request lifecycle hooks and optional transports are future work. The <a href="/docs/roadmap">roadmap</a> tracks their milestones and completion status.</p></Section>
     </DocsArticle>
   );
 }

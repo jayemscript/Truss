@@ -1,0 +1,29 @@
+pub mod controller;
+pub mod service;
+
+use std::sync::Arc;
+
+use truss::prelude::{Controller, HttpModule, Module, ModuleMetadata};
+use self::service::HealthService;
+
+pub struct HealthModule {
+    service: Arc<HealthService>,
+}
+
+impl HealthModule {
+    pub fn new(service: Arc<HealthService>) -> Self {
+        Self { service }
+    }
+}
+
+impl Module for HealthModule {
+    fn metadata(&self) -> ModuleMetadata {
+        ModuleMetadata::new("health").export::<HealthService>()
+    }
+}
+
+impl HttpModule for HealthModule {
+    fn controllers(&self) -> Vec<Controller> {
+        vec![controller::controller(Arc::clone(&self.service))]
+    }
+}

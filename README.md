@@ -1,72 +1,95 @@
 # Truss
 
-Truss is a NestJS-inspired Rust backend framework and CLI built on Axum, Tokio, and Tower. The v0.1.0 CLI generates self-contained Axum applications. Framework libraries and third-party extension APIs are planned for v0.2.0 onward.
+Truss is a modular Rust backend framework and CLI built on Axum, Tokio, and Tower. The workspace contains a CLI, an HTTP independent module graph, an Axum adapter, and a public framework facade.
+
+## Release status
+
+The four official packages are being prepared at version `0.2.0`. They are not published to crates.io yet. The CLI can be installed from this checkout. Registry install commands are included as a preview and will work after publication.
+
+| Package | Version | Purpose | Availability |
+| --- | --- | --- | --- |
+| `truss-rs-cli` | `0.2.0` | Application and module generation | Source install available |
+| `truss-rs-core` | `0.2.0` | Module contracts and validation | Pending publication |
+| `truss-rs-axum` | `0.2.0` | Axum controllers and application composition | Pending publication |
+| `truss-rs` | `0.2.0` | Public framework facade | Pending publication |
 
 ## Requirements
 
 - Rust and Cargo 1.85 or newer
 - GNU Make is optional
 
-## Install v0.1.0 from this checkout
+## Install the CLI from this checkout
 
 ```bash
 cargo install --path . --locked
 ```
 
-The Cargo package is `truss-rs-cli`, and its installed command is `truss`. v0.1.0 is available from this repository. It has not been published to crates.io. If another application already provides a `truss` executable on your `PATH`, use a separate Cargo install root to avoid replacing it.
+The package is `truss-rs-cli`, and the executable is `truss`. The first public crates.io release is planned for v0.2.0. Package names and availability will be checked again before publishing. If another application already provides a `truss` executable on your `PATH`, use a separate Cargo install root to avoid replacing it.
 
-To test the CLI from another checkout or computer, install from a clean clone, generate an application in a folder outside the checkout, and build it there. The generated project contains its own manifest and source files. It does not require a path back to this repository.
+## Create an application
 
-## Planned framework packages
-
-Starting with v0.2.0, Truss will grow into a Cargo workspace with independently versioned packages. The CLI stays in the repository root. Framework packages will live under `crates/` and use the `truss-rs-*` naming family. The `truss-rs` package will expose the Rust library as `truss`, so applications can use the planned import `use truss::prelude::*`.
-
-These examples describe planned package names and usage. They will work after publication:
+The default starter uses Truss modules and the `truss-rs` framework package.
 
 ```bash
-cargo install truss-rs-cli
-cargo add truss-rs
-```
-
-Official packages are not published yet. Package names must be checked again before release. Community extensions will use regular Cargo dependencies and public registration APIs. Dynamic plugin loading is not planned.
-
-The planned workspace keeps the CLI at the root and adds the facade and adapters under `crates/` as they are implemented. A separate library crate will be able to implement a public module contract and register with an application. The first extension example is `MessagesModule` alongside an app's `HealthModule`.
-
-See the [versioned roadmap](docs/nestjs-inspired-rust-framework-roadmap.md) for package responsibilities, release order, and v0.2.0 extension acceptance criteria.
-
-## Generate and run
-
-```bash
-truss --help
-truss --version
-truss new my-app
-cd my-app
+truss new my-api
+cd my-api
 cargo run
 ```
 
-Or create the app and run it immediately with `truss new my-app --run`.
-The generated app serves `GET /health` at `http://127.0.0.1:3000/health` and returns `{"status":"ok"}`. Set `HOST` and `PORT` to change the listener.
+The modular starter serves `GET /health` as `{"status":"ok"}`. Set `HOST` and `PORT` to change the listener. It shuts down gracefully on Ctrl+C.
 
-## Make commands
+Until the framework packages are published, the generated modular app needs packaged local dependencies for a pre-release build. See the [publishing guide](https://github.com/jayemscript/Truss/blob/main/docs/publishing/README.md) for the package verification workflow.
 
-GNU Make is optional. From the Truss checkout:
+To generate and start immediately, run `truss new my-api --run` after the framework packages are available.
+
+## Keep the standalone Axum starter
+
+The original self-contained Axum application remains available.
 
 ```bash
-make dev ARGS="--version"
-make prod ARGS="new my-app"
-make build
-make test
+truss new my-api --standalone
+cd my-api
+cargo run
 ```
 
-Generated applications also include `make dev`, `make prod`, `make build`, and `make test`. Their Cargo equivalents are `cargo run`, `cargo run --release`, `cargo build --release`, and `cargo test`.
+This starter has no dependency on Truss workspace crates and serves `GET /health`.
 
-## Development checks
+## Generate a feature module
+
+From a generated modular application, install the matching CLI and run:
+
+```bash
+truss generate module messages
+```
+
+The command creates a module, controller and service under `src/modules/messages/`, adds the module to the generated registration sections, and serves `GET /messages`. The short alias is `truss g module messages`.
+
+Modules declare their imports and typed service exports. Applications pass service values through explicit Rust constructors. The framework does not resolve providers automatically in v0.2.0.
+
+## Use Truss from an existing application
+
+After publication, the facade will be installed with:
+
+```bash
+cargo add truss-rs
+```
+
+```rust
+use truss::prelude::*;
+```
+
+For now, the workspace and the external consumer example demonstrate these APIs locally. See [examples/modular-app](examples/modular-app) and [examples/messages-feature](examples/messages-feature).
+
+## Development
 
 ```bash
 cargo fmt --all -- --check
 cargo check --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
+cargo test --manifest-path examples/modular-app/Cargo.toml --locked
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution instructions, [SECURITY.md](SECURITY.md) to report a vulnerability, and [CHANGELOG.md](CHANGELOG.md) for release history.
+GNU Make is optional. From the repository root, run `make dev ARGS="--version"`, `make build`, or `make test`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), the [versioned roadmap](docs/nestjs-inspired-rust-framework-roadmap.md), and [CHANGELOG.md](CHANGELOG.md).

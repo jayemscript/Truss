@@ -1,15 +1,22 @@
 [package]
 name = "truss-rs-axum"
-version = "0.2.0"
-edition = "2024"
-description = "Axum adapter for the Truss Rust backend framework"
-license = "Apache-2.0"
-repository = "https://github.com/jayemscript/Truss"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Axum adapter, controllers and HTTP application composition for Truss"
+readme = "README.md"
+documentation = "https://docs.rs/truss-rs-axum"
+keywords = ["axum", "web", "framework", "http"]
+categories = ["web-programming", "web-programming::http-server"]
+include = ["Cargo.toml", "README.md", "LICENSE", "src/**"]
 
 [dependencies]
 axum = { workspace = true }
 truss-rs-core = { workspace = true }
 
 [dev-dependencies]
+serde_json = { workspace = true }
 tokio = { workspace = true }
 tower = { workspace = true }

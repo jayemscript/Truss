@@ -1,0 +1,8 @@
+#[derive(Clone, Default)]
+pub struct HealthService;
+
+impl HealthService {
+    pub fn status(&self) -> &'static str {
+        "ok"
+    }
+}

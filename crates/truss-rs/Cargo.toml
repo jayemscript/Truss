@@ -1,10 +1,16 @@
 [package]
 name = "truss-rs"
-version = "0.2.0"
-edition = "2024"
-description = "Public application facade for the Truss Rust backend framework"
-license = "Apache-2.0"
-repository = "https://github.com/jayemscript/Truss"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "A modular, NestJS-inspired Rust backend framework built on Axum"
+readme = "README.md"
+documentation = "https://docs.rs/truss-rs"
+keywords = ["web", "framework", "axum", "modular"]
+categories = ["web-programming", "web-programming::http-server"]
+include = ["Cargo.toml", "README.md", "LICENSE", "src/**"]
 
 [lib]
 name = "truss"
