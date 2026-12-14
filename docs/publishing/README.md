@@ -1,85 +1,148 @@
-# Publishing Truss packages
+# Publishing Truss
 
-The release manager prepares and verifies releases locally. It publishes only when you run the explicit `cargo-crates-publish` command. CI does not publish crates or create releases.
+This guide starts with local testing, then explains how to prepare and publish a release. Run the commands from the repository root in PowerShell 7. The Makefile finds the PowerShell executable for you.
 
-## Requirements
+## How many packages are there?
 
-- Rust and Cargo
-- PowerShell 7
-- GNU Make for the short commands
-- Git with authenticated access to `origin`
-- GitHub CLI with an authenticated account that can create releases
-- A crates.io API token in the ignored `crates-api-key.txt` file at the repository root
+Truss has **four official packages**. They share one release version and publish in dependency order.
 
-Install GitHub CLI on Windows and authenticate once.
+| Order | Package | What it contains |
+| --- | --- | --- |
+| 1 | `truss-rs-core` | HTTP-independent module contracts and validation |
+| 2 | `truss-rs-axum` | Axum controllers and application composition; depends on core |
+| 3 | `truss-rs` | The public framework facade; depends on core and Axum |
+| 4 | `truss-rs-cli` | The `truss` command and embedded application templates |
+
+`examples/messages-feature` and `examples/modular-app` are examples, not release packages. Both use `publish = false`.
+
+## What you need
+
+- Rust and Cargo 1.85 or newer
+- GNU Make and PowerShell 7
+- The website's pinned pnpm version and installed website dependencies for the full dry run
+- Authenticated Git access and GitHub CLI only when publishing live
+- The ignored `crates-api-key.txt` file only when publishing live
+
+The current first public release is v0.2.0. Its version is already set in the workspace; do not run the version command when preparing that release.
+
+If website dependencies are not installed, install them once with the pnpm store outside the repository:
+
+```powershell
+Push-Location .\website
+pnpm install --frozen-lockfile --store-dir "$env:TEMP\pnpm-store"
+Pop-Location
+```
+
+## Start here: test your changes
+
+From the repository root, run these one at a time:
+
+```powershell
+make cargo-crates-test
+make cargo-crates-dry-run
+```
+
+The first command tests the mocked release and credential checks. The dry run checks the Rust workspace, Rust 1.85 compatibility, package archives, generated applications, website, and crate availability on crates.io. It does not read the API key or publish anything. It needs network access for registry checks.
+
+Rust 1.85 must be installed for the full dry run. Install it once if needed:
+
+```powershell
+rustup toolchain install 1.85.0
+```
+
+If you only changed the website, use the shorter check:
+
+```powershell
+make docs-check
+```
+
+## Prepare a release
+
+### 1. Finish the code change
+
+Change the crate or crates you intend to update. For a release after v0.2.0, prepare a new coordinated version. For example:
+
+```powershell
+make cargo-crates-version VERSION=0.2.1
+```
+
+This updates the official package versions, internal dependency requirements, templates, and lockfiles. It also adds a draft section to `CHANGELOG.md`. Review those changes and replace the draft title and notes before continuing.
+
+### 2. Test the release candidate
+
+```powershell
+make cargo-crates-test
+make cargo-crates-dry-run
+```
+
+The dry run is safe on a feature branch and with uncommitted changes. It does not publish, create tags, or create a GitHub Release.
+
+### 3. Open and merge the PR
+
+Commit and push the reviewed changes on your feature branch, then open a PR targeting `main`. Wait for the Windows and Linux CI checks to pass before merging.
+
+### 4. Check the merged release
+
+After the PR is merged, update your local `main` to the merged commit and make sure the working tree is clean. Then run:
+
+```powershell
+make cargo-crates-check
+make cargo-crates-dry-run
+```
+
+The release manager requires the live release commit to be on `main` and exactly match `origin/main`. The credential check verifies that `crates-api-key.txt` is ignored and untracked without displaying or reading its contents.
+
+## Publish all four packages
+
+Publishing is a separate live action. Run this only when you are ready to upload crates and create the release tag and GitHub Release:
+
+```powershell
+make cargo-crates-publish
+```
+
+The command automatically loads the one-line crates.io token from the ignored `crates-api-key.txt` file. It does not prompt or use a saved Cargo token as a fallback. It verifies the release, then publishes all four packages in the order shown above, checks each registry checksum, verifies the published CLI, pushes an annotated tag, and creates a GitHub Release.
+
+No `cargo login` is needed. GitHub CLI authentication is separate. Install and authenticate it once if needed:
 
 ```powershell
 winget install --id GitHub.cli
 gh auth login
 ```
 
-The API token file must contain one token on one line. Release and resume load it automatically. They never prompt for credentials or use a saved Cargo token as a fallback. The file must remain untracked and ignored. Do not add it to a commit, release archive, build log or shared environment file.
+After a successful release, the manager saves a website status proposal under local application data. Review it and apply the update to `website/publication-status.json` separately.
 
-The token is passed to the Cargo publishing process through `CARGO_REGISTRY_TOKEN` and is removed from that process environment when Cargo exits. The release state and GitHub release notes contain no credentials.
-
-## Inspect and prepare
-
-```powershell
-make cargo-crates-info
-make cargo-crates-check
-make cargo-crates-package
-make cargo-crates-dry-run
-```
-
-The version command updates coordinated package versions and lockfiles, then adds a draft changelog section for review.
-
-```powershell
-make cargo-crates-version VERSION=0.2.1
-```
-
-Review and commit the resulting changes before any live release. The release title and notes come from the versioned `CHANGELOG.md` section.
-
-Package and dry-run checks copy the source into a temporary directory outside the checkout. The copy excludes Git metadata, credentials, `.env` files, build output and package-manager caches. Cargo performs normal archive verification from this snapshot. The temporary source and extracted archives are removed after inspection.
-
-## Publish and resume
-
-Live publishing requires a clean `main` checkout whose commit exactly matches `origin/main`. The manager verifies package archives, workspace checks, examples, website checks, crate availability, access to existing crate ownership and GitHub state before publishing anything.
-
-```powershell
-make cargo-crates-publish
-```
-
-There are no confirmation prompts. The manager publishes `truss-rs-core`, `truss-rs-axum`, `truss-rs` and `truss-rs-cli` in dependency order. It waits for each exact version to appear in the crates.io index and compares its checksum with the reviewed archive. It then installs and exercises the published CLI, creates and pushes an annotated tag, and creates a GitHub Release.
-
-If a release stops after publication begins, use:
+If a release is interrupted after publishing begins, resume it with:
 
 ```powershell
 make cargo-crates-resume
 ```
 
-Progress is stored under the user's local application data directory. It is keyed by repository and release version and records the commit, package archive checksums and completed operations. Resume verifies the registry state before skipping a published package. It will stop when remote state conflicts with the saved release.
+Resume rechecks the registry and saved checksums before skipping completed uploads. It stops if remote state conflicts with the saved release.
 
-After successful publication, the manager writes a `publication-status-update-<version>.json` proposal alongside local release state. Review it before applying the update to `website/publication-status.json`. The release manager never edits or commits the website status file.
+## Updating only one crate
 
-PowerShell can also run each action directly.
+You may change code in just one crate, but Truss releases all four official packages with the same version. The supported release command still publishes the coordinated set in dependency order, so use the steps above after changing one crate.
 
-```powershell
-pwsh -NoProfile -NonInteractive -File ./scripts/release.ps1 -Action Publish
-pwsh -NoProfile -NonInteractive -File ./scripts/release.ps1 -Action Resume
-```
-
-## Package availability
-
-Registry installation examples remain marked as pending until the packages are confirmed on crates.io. The release manager rechecks availability immediately before publishing.
-
-## Local verification
-
-The website check uses the pinned pnpm version and stores its package cache under the local Truss application data directory. It does not create `.pnpm-store` in the repository.
+Cargo also has a command to publish one package, for example:
 
 ```powershell
-make docs-check
-pwsh -NoProfile -NonInteractive -File ./scripts/tests/authentication.tests.ps1
-pwsh -NoProfile -NonInteractive -File ./scripts/tests/run-all.ps1
+cargo publish --package truss-rs-core --registry crates-io --locked
 ```
 
-Use synthetic credentials in release automation tests. Never use the real key for test cases.
+That raw Cargo command does **not** load the token from `crates-api-key.txt` and does not run Truss's branch, archive, recovery, or GitHub release checks. The current release tooling has no supported single-package publish command. Use the coordinated `make cargo-crates-publish` workflow for official releases.
+
+## Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `make cargo-crates-info` | Show package names, versions, and publish order |
+| `make cargo-crates-check` | Check release metadata and credential-file privacy |
+| `make cargo-crates-package` | Build and inspect archives and the packaged CLI |
+| `make cargo-crates-test` | Run mocked release automation tests |
+| `make cargo-crates-dry-run` | Run the full non-publishing release rehearsal |
+| `make cargo-crates-version VERSION=0.2.1` | Prepare the next coordinated version |
+| `make cargo-crates-publish` | Publish all four packages and create the GitHub Release |
+| `make cargo-crates-resume` | Resume an interrupted live release |
+| `make docs-check` | Lint, type-check, and build the website |
+
+The website check uses installed dependencies and does not create `.pnpm-store` in the repository. Keep any pnpm install store outside the checkout.
