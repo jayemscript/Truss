@@ -17,6 +17,8 @@ $script:WorkspaceRoot = [IO.Path]::GetFullPath($WorkspaceRoot)
 $script:UseWorkspaceCli = [bool]$UseWorkspaceCli
 $script:CargoOverrideConfig = $null
 $script:OriginalCargoHome = $env:CARGO_HOME
+# Keep workspace runs aligned with the installed CLI command.
+$script:WorkspaceCliTarget = 'truss-rs'
 $root = [IO.Path]::GetFullPath($WorkingDirectory)
 if (-not $UseWorkspaceCli -and -not (Test-Path -LiteralPath $TrussPath -PathType Leaf)) { throw "Truss executable not found at '$TrussPath'." }
 [void][IO.Directory]::CreateDirectory($root)
@@ -55,7 +57,7 @@ function Invoke-TrussCommand {
     $startInfo = [Diagnostics.ProcessStartInfo]::new()
     if ($script:UseWorkspaceCli) {
         $startInfo.FileName = 'cargo'
-        foreach ($argument in @('run', '--manifest-path', (Join-Path $script:WorkspaceRoot 'Cargo.toml'), '--locked', '--bin', 'truss', '--')) { [void]$startInfo.ArgumentList.Add($argument) }
+        foreach ($argument in @('run', '--manifest-path', (Join-Path $script:WorkspaceRoot 'Cargo.toml'), '--locked', '--bin', $script:WorkspaceCliTarget, '--')) { [void]$startInfo.ArgumentList.Add($argument) }
     }
     else { $startInfo.FileName = $TrussPath }
     $startInfo.WorkingDirectory = $CurrentDirectory
@@ -191,7 +193,7 @@ function Invoke-TrussNewRun {
     $port = Get-FreePort
     $arguments = @()
     if ($script:UseWorkspaceCli) {
-        $arguments += @('run', '--manifest-path', (Join-Path $script:WorkspaceRoot 'Cargo.toml'), '--locked', '--bin', 'truss', '--')
+        $arguments += @('run', '--manifest-path', (Join-Path $script:WorkspaceRoot 'Cargo.toml'), '--locked', '--bin', $script:WorkspaceCliTarget, '--')
     }
     $arguments += @('new', $ProjectName)
     if ($Standalone) { $arguments += '--standalone' }

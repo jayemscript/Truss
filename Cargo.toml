@@ -10,7 +10,7 @@ readme = "README.md"
 documentation = "https://docs.rs/truss-rs-cli"
 keywords = ["cli", "axum", "web", "framework"]
 categories = ["command-line-utilities", "web-programming"]
-include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/src/**"]
+include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/src/**", "/test/**"]
 
 [workspace]
 resolver = "3"
