@@ -1,0 +1,13 @@
+.PHONY: dev prod build test
+
+dev:
+	cargo run
+
+prod:
+	cargo run --release
+
+build:
+	cargo build --release
+
+test:
+	cargo test

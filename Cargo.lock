@@ -793,6 +793,7 @@ name = "truss-rs-axum"
 version = "0.2.0"
 dependencies = [
  "axum",
+ "serde_json",
  "tokio",
  "tower",
  "truss-rs-core",
@@ -800,7 +801,7 @@ dependencies = [
 
 [[package]]
 name = "truss-rs-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "assert_cmd",

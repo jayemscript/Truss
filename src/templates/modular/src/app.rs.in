@@ -1,0 +1,7 @@
+use truss::prelude::AppBuilder;
+
+use crate::modules;
+
+pub fn build() -> Result<truss::http::axum::Router, truss::prelude::AppBuildError> {
+    Ok(modules::register(AppBuilder::new()).build()?)
+}

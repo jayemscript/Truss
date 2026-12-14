@@ -8,13 +8,13 @@ fn displays_help_and_version() {
         .arg("--help")
         .assert()
         .success()
-        .stdout(predicate::str::contains("Generate a Rust backend"));
+        .stdout(predicate::str::contains("Generate a modular Rust backend"));
     Command::cargo_bin("truss")
         .unwrap()
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::contains("0.1.0"));
+        .stdout(predicate::str::contains(env!("CARGO_PKG_VERSION")));
 }
 
 #[test]

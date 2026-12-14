@@ -1,10 +1,16 @@
 [package]
 name = "truss-rs-core"
-version = "0.2.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
 description = "HTTP-independent application and module contracts for Truss"
-license = "Apache-2.0"
-repository = "https://github.com/jayemscript/Truss"
+readme = "README.md"
+documentation = "https://docs.rs/truss-rs-core"
+keywords = ["framework", "modules", "backend"]
+categories = ["web-programming"]
+include = ["Cargo.toml", "README.md", "LICENSE", "src/**"]
 
 [lib]
 name = "truss_rs_core"

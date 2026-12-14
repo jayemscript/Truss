@@ -1,0 +1,13 @@
+use std::sync::Arc;
+
+use truss::http::axum::{Json, routing::get};
+use truss::prelude::Controller;
+
+use super::service::HealthService;
+
+pub fn controller(service: Arc<HealthService>) -> Controller {
+    Controller::new("/health").get("/", get(move || {
+        let service = Arc::clone(&service);
+        async move { Json(serde_json::json!({ "status": service.status() })) }
+    }))
+}

@@ -1,6 +1,6 @@
 # Truss repository instructions
 
-Truss is a NestJS-inspired Rust backend framework and CLI built on Axum, Tokio, and Tower. The first milestone is a CLI that generates a runnable Axum application. Later milestones introduce modules, providers, controller attributes, the HTTP request lifecycle, and transport adapters.
+Truss is a NestJS-inspired Rust backend framework and CLI built on Axum, Tokio, and Tower. The v0.2.0 workspace contains the CLI, framework facade, HTTP-independent module contracts, and Axum adapter. Later milestones introduce managed providers, controller attributes, the HTTP request lifecycle, and additional transports.
 
 ## Start with the requested milestone
 
@@ -40,6 +40,7 @@ For example, in `v0.1.0`, agree on the CLI flags and generated file layout first
 - Use constructors and typed dependencies. Keep provider visibility and lifetimes explicit. Report missing or cyclic bindings with their dependency chain when container support lands.
 - Reuse workspace dependencies and existing code. Introduce crates, feature flags, or abstractions when the active milestone uses them.
 - Keep generated projects self-contained and compatible with the CLI release that created them. Generated projects should build outside the Truss checkout.
+- Write concise Rustdoc for public APIs and short comments for non-obvious behavior. Avoid comments that only restate the code.
 
 ## Verify and hand off
 
@@ -47,3 +48,12 @@ For example, in `v0.1.0`, agree on the CLI flags and generated file layout first
 - For CLI or template changes, generate a fresh app in a temporary directory, build and start it, and exercise the expected endpoint or command. For a milestone with OS-specific criteria, test the available platforms and report any that still require CI verification.
 - For changes to DI, macros, request handling, or transports, include the positive and failure-path checks relevant to the active milestone.
 - Mark a roadmap item complete after its acceptance criteria pass. Report what changed, which checks ran, and anything still blocked or unverified. Publishing crates and pushing release tags require an explicit release request.
+
+## Workspace packages and releases
+
+- Keep official v0.2.0 packages on the shared workspace version. Keep examples unpublished and outside the workspace release set.
+- Verify package archives with Cargo's normal checks. Do not use `--no-verify` or `--allow-dirty` for release packaging or publishing.
+- Generated modular applications must build outside this checkout using only package dependencies. Keep local packaged dependency overrides outside distributed templates.
+- Use the PowerShell release manager through its documented Make targets. It reads the local ignored `crates-api-key.txt` only for live publishing and resume. Never print, store, package, or commit credentials.
+- Live publishing requires an explicit release request and a clean `main` branch matching `origin/main`. The workflow must stop before upload if release metadata or authentication checks fail.
+- Keep pnpm's store outside the repository. Do not create `.pnpm-store`, unnecessary caches, logs, or temporary artifacts in the checkout.

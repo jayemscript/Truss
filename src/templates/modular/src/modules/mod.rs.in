@@ -1,0 +1,17 @@
+use std::sync::Arc;
+
+use truss::prelude::AppBuilder;
+
+pub mod health;
+// The CLI inserts generated module declarations between these markers.
+// truss:modules:start
+// truss:modules:end
+
+pub fn register(mut builder: AppBuilder) -> AppBuilder {
+    let health_service = Arc::new(health::service::HealthService::default());
+    builder = builder.module(health::HealthModule::new(health_service));
+    // The CLI adds module constructors here and preserves surrounding code.
+    // truss:registrations:start
+    // truss:registrations:end
+    builder
+}

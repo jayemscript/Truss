@@ -1,0 +1,19 @@
+# {{project_name}}
+
+A modular Truss application generated with the `truss` CLI.
+
+## Run
+
+```bash
+cargo run
+```
+
+The application serves `GET /health` and returns `{"status":"ok"}`. Set `HOST` and `PORT` to configure the listener. The server shuts down gracefully on Ctrl+C.
+
+## Add a module
+
+```bash
+truss generate module messages
+```
+
+The generated module is registered in `src/modules/mod.rs` and serves `GET /messages`.
