@@ -36,14 +36,34 @@ try {
         Packages = @(@{ name = 'truss-rs-core' }, @{ name = 'truss-rs-axum' }, @{ name = 'truss-rs' }, @{ name = 'truss-rs-cli' })
     }
     $checksums = [ordered]@{ 'truss-rs-core' = 'a'; 'truss-rs-axum' = 'b'; 'truss-rs' = 'c'; 'truss-rs-cli' = 'd' }
-    $state = New-ReleaseProgress -Release $release -Commit 'synthetic-commit' -Checksums $checksums
+    # Check live package flags without starting Cargo or writing an archive.
+    $script:PackageArguments = @()
+    function Invoke-RequiredProcess {
+        param($FilePath, [string[]] $ArgumentList, $WorkingDirectory, $FailureMessage)
+        $script:PackageArguments = $ArgumentList
+    }
+    function Get-PackageArchivePath { param($PackageName, $Version, $SourceRoot) return 'synthetic-package.crate' }
+    function Assert-CrateArchive { param($ArchivePath, $PackageName) return ('a' * 64) }
+    $liveChecksum = Get-LivePackageChecksum -PackageName 'truss-rs-core' -Version $release.Version
+    if ($liveChecksum -ne ('a' * 64) -or $script:PackageArguments -notcontains '--registry' -or $script:PackageArguments -notcontains 'crates-io' -or $script:PackageArguments -notcontains '--locked' -or $script:PackageArguments -contains '--no-verify' -or $script:PackageArguments -contains '--allow-dirty') {
+        throw 'Live packaging must use verified, locked Cargo packaging for crates.io.'
+    }
+    $state = New-ReleaseProgress -Release $release -Commit 'synthetic-commit'
+    if ($state.SchemaVersion -ne 2 -or @($state.PackageChecksums.PSObject.Properties).Count -ne 0) { throw 'New release progress must start with no assumed package checksums.' }
     if ($state.PSObject.Properties.Name -contains 'Token') { throw 'Release state must never contain credentials.' }
     Save-ReleaseState -State $state
     $loaded = Read-ReleaseState -Version $release.Version
-    Assert-ReleaseProgress -State $loaded -Release $release -Commit 'synthetic-commit' -Checksums $checksums
-    Assert-Throws { Assert-ReleaseProgress -State $loaded -Release $release -Commit 'different-commit' -Checksums $checksums } 'different-commit'
-    $changedChecksums = [ordered]@{ 'truss-rs-core' = 'changed'; 'truss-rs-axum' = 'b'; 'truss-rs' = 'c'; 'truss-rs-cli' = 'd' }
-    Assert-Throws { Assert-ReleaseProgress -State $loaded -Release $release -Commit 'synthetic-commit' -Checksums $changedChecksums } 'differs'
+    Assert-ReleaseProgress -State $loaded -Release $release -Commit 'synthetic-commit'
+    Assert-Throws { Assert-ReleaseProgress -State $loaded -Release $release -Commit 'different-commit' } 'different-commit'
+    $legacyPath = Get-ReleaseStatePath -Version $release.Version
+    $legacyState = [pscustomobject]@{ SchemaVersion = 1; Version = $release.Version; PublishedPackages = @() }
+    Save-ReleaseState -State $legacyState
+    Archive-ObsoleteReleaseProgress -Version $release.Version
+    if (Test-Path -LiteralPath $legacyPath) { throw 'The obsolete empty checkpoint was not archived.' }
+    $archivedState = @(Get-ChildItem -LiteralPath (Split-Path -Parent $legacyPath) -File -Filter '9.8.7.json.schema1-*')
+    if ($archivedState.Count -ne 1) { throw 'The obsolete checkpoint archive was not preserved.' }
+    Save-ReleaseState -State ([pscustomobject]@{ SchemaVersion = 1; Version = $release.Version; PublishedPackages = @('truss-rs-core') })
+    Assert-Throws { Archive-ObsoleteReleaseProgress -Version $release.Version } 'inspect the saved state'
 }
 finally {
     $env:LOCALAPPDATA = $oldLocalAppData
@@ -54,7 +74,7 @@ $proposalTestRoot = Join-Path ([IO.Path]::GetTempPath()) ("truss-status-test-" +
 $oldLocalAppData = $env:LOCALAPPDATA
 $env:LOCALAPPDATA = $proposalTestRoot
 try {
-    $proposalState = New-ReleaseProgress -Release $release -Commit 'synthetic-commit' -Checksums $checksums
+    $proposalState = New-ReleaseProgress -Release $release -Commit 'synthetic-commit'
     $proposalPath = Write-PostPublishStatusProposal -Release $release -State $proposalState
     $proposal = Get-Content -LiteralPath $proposalPath -Raw | ConvertFrom-Json
     if ($proposal.status -ne 'Published' -or $proposal.version -ne $release.Version -or @($proposal.publishedPackages).Count -ne 4) {
@@ -68,18 +88,31 @@ finally {
 
 # Replace external operations with in-memory fakes to cover order and uncertain upload recovery.
 $script:MockRegistry = @{}
+$script:MockChecksumOverrides = @{}
 $script:MockPublishOrder = [Collections.Generic.List[string]]::new()
 $script:MockTagPushed = $false
 $script:MockGithubCreated = $false
 $script:MockCliVerified = $false
 $script:MockFailureBefore = $null
 
-function Get-ReleaseRegistryPackageState { param($Package, $Release, $ExpectedChecksum) return ($script:MockRegistry[$Package.name] -eq $ExpectedChecksum) }
+function Get-ReleaseRegistryPackageState {
+    param($Package, $Release, $ExpectedChecksum)
+    if (-not $script:MockRegistry.ContainsKey($Package.name)) { return $false }
+    if ($script:MockRegistry[$Package.name] -ne $ExpectedChecksum) { throw 'Registry package checksum differs from the saved release archive.' }
+    return $true
+}
+function Get-LivePackageChecksum {
+    param($PackageName, $Version)
+    if ($script:MockChecksumOverrides.ContainsKey($PackageName)) { return $script:MockChecksumOverrides[$PackageName] }
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($PackageName))).ToLowerInvariant()
+}
 function Invoke-CargoPublish {
     param($PackageName, $Token)
     $script:MockPublishOrder.Add($PackageName)
     if ($PackageName -eq $script:MockFailureBefore) { throw '403 unauthorized synthetic failure' }
-    $script:MockRegistry[$PackageName] = $state.PackageChecksums.PSObject.Properties[$PackageName].Value
+    $checksum = $state.PackageChecksums.PSObject.Properties[$PackageName].Value
+    if ($checksum -notmatch '\A[0-9a-f]{64}\z') { throw 'A live archive checksum was not saved before publishing.' }
+    $script:MockRegistry[$PackageName] = $checksum
     if ($PackageName -eq 'truss-rs-axum') { throw 'Synthetic timeout after accepted upload.' }
 }
 function Wait-ForRegistryPackage { param($Package, $Release, $ExpectedChecksum) if (-not (Get-ReleaseRegistryPackageState $Package $Release $ExpectedChecksum)) { throw 'Synthetic registry check failed.' } }
@@ -99,7 +132,7 @@ $state = [pscustomobject]@{
     Title = $release.Title
     Notes = $release.Notes
     Commit = 'synthetic-commit'
-    PackageChecksums = [pscustomobject]@{ 'truss-rs-core' = 'a'; 'truss-rs-axum' = 'b'; 'truss-rs' = 'c'; 'truss-rs-cli' = 'd' }
+    PackageChecksums = [pscustomobject]@{}
     PublishedPackages = @()
     CliVerified = $false
     TagPushed = $false
@@ -108,6 +141,19 @@ $state = [pscustomobject]@{
 Invoke-ReleaseSequence -Release $release -State $state -Token 'synthetic-token-never-logged'
 if (($script:MockPublishOrder -join ',') -ne ($script:OfficialPackages -join ',')) { throw 'Packages were not published in dependency order.' }
 if (@($state.PublishedPackages).Count -ne 4 -or -not $script:MockCliVerified -or -not $script:MockTagPushed -or -not $script:MockGithubCreated) { throw 'The mocked release sequence did not complete every operation.' }
+if (@($state.PackageChecksums.PSObject.Properties).Count -ne 4) { throw 'Live archive checksums were not saved for all packages.' }
+
+$script:MockChecksumOverrides['truss-rs-core'] = 'changed-local-archive'
+Assert-Throws { Invoke-ReleaseSequence -Release $release -State $state -Token 'synthetic-token-never-logged' } 'differs from the checksum saved'
+$script:MockChecksumOverrides.Clear()
+
+$mismatchState = [pscustomobject]@{
+    Version = $release.Version; Tag = $release.Tag; Title = $release.Title; Notes = $release.Notes; Commit = 'synthetic-commit'
+    PackageChecksums = [pscustomobject]@{ 'truss-rs-core' = (Get-LivePackageChecksum -PackageName 'truss-rs-core' -Version $release.Version) }
+    PublishedPackages = @('truss-rs-core'); CliVerified = $false; TagPushed = $false; GithubReleaseCreated = $false
+}
+$script:MockRegistry['truss-rs-core'] = 'different-archive-checksum'
+Assert-Throws { Invoke-ReleaseSequence -Release $release -State $mismatchState -Token 'synthetic-token-never-logged' } 'checksum differs'
 
 $script:MockRegistry = @{}
 $script:MockPublishOrder.Clear()
@@ -117,7 +163,7 @@ $script:MockTagPushed = $false
 $script:MockGithubCreated = $false
 $interruptedState = [pscustomobject]@{
     Version = $release.Version; Tag = $release.Tag; Title = $release.Title; Notes = $release.Notes; Commit = 'synthetic-commit'
-    PackageChecksums = [pscustomobject]@{ 'truss-rs-core' = 'a'; 'truss-rs-axum' = 'b'; 'truss-rs' = 'c'; 'truss-rs-cli' = 'd' }
+    PackageChecksums = [pscustomobject]@{}
     PublishedPackages = @(); CliVerified = $false; TagPushed = $false; GithubReleaseCreated = $false
 }
 try { Invoke-ReleaseSequence -Release $release -State $interruptedState -Token 'synthetic-token-never-logged'; throw 'Expected the synthetic interruption.' }
@@ -136,7 +182,7 @@ function Wait-ForRegistryPackage { param($Package, $Release, $ExpectedChecksum) 
 $script:MockRegistry = @{}
 $authFailureState = [pscustomobject]@{
     Version = $release.Version; Tag = $release.Tag; Title = $release.Title; Notes = $release.Notes; Commit = 'synthetic-commit'
-    PackageChecksums = [pscustomobject]@{ 'truss-rs-core' = 'a'; 'truss-rs-axum' = 'b'; 'truss-rs' = 'c'; 'truss-rs-cli' = 'd' }
+    PackageChecksums = [pscustomobject]@{}
     PublishedPackages = @(); CliVerified = $false; TagPushed = $false; GithubReleaseCreated = $false
 }
 try { Invoke-ReleaseSequence -Release $release -State $authFailureState -Token 'synthetic-token-never-logged'; throw 'Expected authentication failure to stop publication.' }

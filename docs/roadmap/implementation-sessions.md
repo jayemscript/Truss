@@ -205,3 +205,15 @@ This page tracks implementation of the v0.2.0 framework and release preparation.
 **Acceptance** — Run only from a clean `main` commit equal to `origin/main`, after all CI and registry checks pass.
 
 **Handoff** — Not started. The user prohibited Git commands in this implementation session. No crates, tags, pushes, or GitHub Releases were created.
+
+## Prepublication follow-up — CLI command and archive recovery
+
+**Milestone and outcome** — Give the CLI a distinct installed command and make release checksums match the archives uploaded to crates.io.
+
+**Scope** — Rename the `truss-rs-cli` executable to `truss-rs`; update user-facing references; package each live crate from the clean release checkout immediately before publishing; record and recheck per-package archive checksums; migrate only an empty legacy release checkpoint.
+
+**Dependencies** — Sessions 5–16 and the stopped v0.2.0 release attempt.
+
+**Acceptance** — The `truss-rs` command passes generated-app checks. Mocked release tests cover package order, checksum mismatches, checkpoint migration, interruption, and resume. All four registry versions remain absent before a fresh attempt.
+
+**Handoff** — The v0.2.0 CLI command is `truss-rs`; package name and facade Rust library name remain unchanged. All four v0.2.0 package versions remain available on crates.io. The prior empty schema 1 checkpoint is preserved and will be archived only after a fresh release passes branch, tag, GitHub Release, verification, and registry preflights. `make cargo-crates-test`, workspace tests, formatting, Clippy, and the full Windows release dry run passed. The dry run verified package archives, generated apps on the current toolchain and Rust 1.85, the website production build, and registry availability without external mutations. Website lint, route type generation, and TypeScript checks passed. Linux CI remains pending. No Git command, live crate upload, tag, push, or GitHub Release was performed.

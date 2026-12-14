@@ -71,7 +71,7 @@ function Invoke-TrussCommand {
     $process.WaitForExit()
     $stdout = $stdoutTask.GetAwaiter().GetResult()
     $stderr = $stderrTask.GetAwaiter().GetResult()
-    if ($process.ExitCode -ne 0) { throw "truss $($Arguments -join ' ') failed with exit code $($process.ExitCode).`n$stdout`n$stderr" }
+    if ($process.ExitCode -ne 0) { throw "truss-rs $($Arguments -join ' ') failed with exit code $($process.ExitCode).`n$stdout`n$stderr" }
 }
 
 function Get-FreePort {
@@ -223,7 +223,7 @@ function Invoke-TrussNewRun {
                 $details = @()
                 if (Test-Path $stdoutPath) { $details += Get-Content -LiteralPath $stdoutPath -Raw }
                 if (Test-Path $stderrPath) { $details += Get-Content -LiteralPath $stderrPath -Raw }
-                throw "truss new $ProjectName --run exited before serving HTTP.`n$($details -join "`n")"
+                throw "truss-rs new $ProjectName --run exited before serving HTTP.`n$($details -join "`n")"
             }
             try {
                 $response = Invoke-WebRequest -Uri "http://127.0.0.1:$port/health" -TimeoutSec 2
@@ -234,7 +234,7 @@ function Invoke-TrussNewRun {
             }
             catch { Start-Sleep -Milliseconds 500 }
         }
-        if (-not $ready) { throw "truss new $ProjectName --run did not serve /health on configured port $port." }
+        if (-not $ready) { throw "truss-rs new $ProjectName --run did not serve /health on configured port $port." }
         if ($Standalone -and -not (Test-Path -LiteralPath (Join-Path $projectPath 'src/routes.rs') -PathType Leaf)) {
             throw "Standalone app '$ProjectName' did not generate its Axum route module."
         }
@@ -244,9 +244,9 @@ function Invoke-TrussNewRun {
             $signalSent = Send-GracefulInterrupt -Process $server
             if (-not $server.WaitForExit(15000)) {
                 try { $server.Kill($true) } catch { Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue }
-                throw "truss new $ProjectName --run did not exit after a Ctrl+C signal."
+                throw "truss-rs new $ProjectName --run did not exit after a Ctrl+C signal."
             }
-            if (-not $signalSent) { throw "Could not send a graceful shutdown signal to truss new $ProjectName --run." }
+            if (-not $signalSent) { throw "Could not send a graceful shutdown signal to truss-rs new $ProjectName --run." }
         }
     }
 }

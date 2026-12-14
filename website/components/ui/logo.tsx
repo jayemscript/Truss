@@ -1,5 +1,18 @@
-import { FaRust } from "react-icons/fa";
+import Image from "next/image";
 
 export function TrussLogo() {
-  return <span className="logo-lockup"><span className="logo-mark" aria-hidden="true"><FaRust /></span><span>truss<span className="logo-period">.</span></span></span>;
+  return (
+    <span className="logo-lockup ">
+      <Image
+        className="logo-mark"
+        src="/logo-png.png"
+        alt=""
+        width={1024}
+        height={1024}
+      />
+      <span>
+        truss<span className="logo-period">.</span>
+      </span>
+    </span>
+  );
 }

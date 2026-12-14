@@ -26,6 +26,8 @@ Published crate versions and pushed tags cannot be rolled back by the release ma
 
 Review the package `include` rules, README, license and source files. The release manager uses verified Cargo packaging and rejects archives containing credentials, website files, package-manager stores or build output. Fix the package manifest and rerun `make cargo-crates-package`.
 
+During a live release, Cargo packages each crate from the clean release checkout immediately before upload. The manager records that archive's checksum before upload and compares it with crates.io before advancing to the next package.
+
 ## Website checks fail
 
 Run `make docs-check` and resolve the lint, generated route type, TypeScript or production build error. The pnpm store is outside the repository under local application data.

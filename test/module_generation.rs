@@ -4,7 +4,7 @@ use predicates::prelude::*;
 #[test]
 fn generates_registers_and_protects_feature_modules() {
     let temp = tempfile::tempdir().unwrap();
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(temp.path())
         .args(["new", "my-api"])
@@ -12,7 +12,7 @@ fn generates_registers_and_protects_feature_modules() {
         .success();
     let app = temp.path().join("my-api");
 
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(&app)
         .args(["generate", "module", "messages"])
@@ -28,7 +28,7 @@ fn generates_registers_and_protects_feature_modules() {
             .contains("builder = builder.module(messages::MessagesModule::new(messages_service));")
     );
 
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(&app)
         .args(["g", "module", "messages"])
@@ -39,7 +39,7 @@ fn generates_registers_and_protects_feature_modules() {
     let mut edited = generated;
     edited.push_str("\n// user code preserved\n");
     std::fs::write(app.join("src/modules/mod.rs"), &edited).unwrap();
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(&app)
         .args(["generate", "module", "users"])
@@ -53,14 +53,14 @@ fn generates_registers_and_protects_feature_modules() {
 #[test]
 fn rejects_invalid_names_before_writing() {
     let temp = tempfile::tempdir().unwrap();
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(temp.path())
         .args(["new", "my-api"])
         .assert()
         .success();
     let app = temp.path().join("my-api");
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(&app)
         .args(["generate", "module", "../escape"])
@@ -72,7 +72,7 @@ fn rejects_invalid_names_before_writing() {
 #[test]
 fn explains_unsupported_project_layouts() {
     let temp = tempfile::tempdir().unwrap();
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(temp.path())
         .args(["generate", "module", "messages"])

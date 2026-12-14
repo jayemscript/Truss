@@ -11,7 +11,7 @@ Truss has **four official packages**. They share one release version and publish
 | 1 | `truss-rs-core` | HTTP-independent module contracts and validation |
 | 2 | `truss-rs-axum` | Axum controllers and application composition; depends on core |
 | 3 | `truss-rs` | The public framework facade; depends on core and Axum |
-| 4 | `truss-rs-cli` | The `truss` command and embedded application templates |
+| 4 | `truss-rs-cli` | The `truss-rs` command and embedded application templates |
 
 `examples/messages-feature` and `examples/modular-app` are examples, not release packages. Both use `publish = false`.
 
@@ -100,7 +100,7 @@ Publishing is a separate live action. Run this only when you are ready to upload
 make cargo-crates-publish
 ```
 
-The command automatically loads the one-line crates.io token from the ignored `crates-api-key.txt` file. It does not prompt or use a saved Cargo token as a fallback. It verifies the release, then publishes all four packages in the order shown above, checks each registry checksum, verifies the published CLI, pushes an annotated tag, and creates a GitHub Release.
+The command automatically loads the one-line crates.io token from the ignored `crates-api-key.txt` file. It does not prompt or use a saved Cargo token as a fallback. It verifies the release, then publishes all four packages in the order shown above, checks each registry checksum, verifies the published `truss-rs` CLI, pushes an annotated tag, and creates a GitHub Release.
 
 No `cargo login` is needed. GitHub CLI authentication is separate. Install and authenticate it once if needed:
 
@@ -123,7 +123,7 @@ Resume rechecks the registry and saved checksums before skipping completed uploa
 
 You may change code in just one crate, but Truss releases all four official packages with the same version. The supported release command still publishes the coordinated set in dependency order, so use the steps above after changing one crate.
 
-Cargo also has a command to publish one package, for example:
+The installed `truss-rs-cli` package provides the `truss-rs` executable. Cargo also has a command to publish one package, for example:
 
 ```powershell
 cargo publish --package truss-rs-core --registry crates-io --locked

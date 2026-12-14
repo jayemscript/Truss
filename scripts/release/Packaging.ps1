@@ -49,6 +49,13 @@ function Get-PackageArchivePath {
     return Join-Path $SourceRoot "target/package/$PackageName-$Version.crate"
 }
 
+function Get-LivePackageChecksum {
+    param([Parameter(Mandatory)][string] $PackageName, [Parameter(Mandatory)][string] $Version)
+    Invoke-RequiredProcess -FilePath 'cargo' -ArgumentList @('package', '--package', $PackageName, '--registry', 'crates-io', '--locked') -WorkingDirectory $script:RepoRoot -FailureMessage "Cargo could not verify package $PackageName for publication." | Out-Host
+    $archive = Get-PackageArchivePath -PackageName $PackageName -Version $Version -SourceRoot $script:RepoRoot
+    return Assert-CrateArchive -ArchivePath $archive -PackageName $PackageName
+}
+
 function Assert-CrateArchive {
     param([Parameter(Mandatory)][string] $ArchivePath, [Parameter(Mandatory)][string] $PackageName)
     if (-not (Test-Path -LiteralPath $ArchivePath -PathType Leaf)) { throw "Cargo did not create expected archive '$ArchivePath'." }
@@ -109,7 +116,7 @@ function Invoke-PackagedCliVerification {
         $buildTarget = Join-Path $verificationRoot 'cargo-target'
         $environment = @{ CARGO_TARGET_DIR = $buildTarget }
         Invoke-RequiredProcess -FilePath 'cargo' -ArgumentList @('install', '--path', $packageDirectory, '--locked', '--root', $installRoot, '--force') -WorkingDirectory $SourceRoot -Environment $environment -FailureMessage 'The packaged CLI could not be installed.' | Out-Null
-        $executableName = if ($IsWindows) { 'truss.exe' } else { 'truss' }
+        $executableName = if ($IsWindows) { 'truss-rs.exe' } else { 'truss-rs' }
         $trussPath = Join-Path $installRoot "bin/$executableName"
         if (-not (Test-Path -LiteralPath $trussPath -PathType Leaf)) { throw 'The packaged CLI executable was not installed.' }
         $versionOutput = Invoke-RequiredProcess -FilePath $trussPath -ArgumentList @('--version') -WorkingDirectory $verificationRoot -FailureMessage 'The packaged CLI version command failed.'

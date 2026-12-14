@@ -20,11 +20,11 @@ endif
 
 # Run the development CLI. Override ARGS to pass CLI arguments.
 dev:
-	cargo run --locked -- $(ARGS)
+	cargo run --locked --bin truss-rs -- $(ARGS)
 
 # Run the optimized CLI with ARGS.
 prod:
-	cargo run --release --locked -- $(ARGS)
+	cargo run --release --locked --bin truss-rs -- $(ARGS)
 
 # Build all workspace packages in release mode.
 build:

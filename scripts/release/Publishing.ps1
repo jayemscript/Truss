@@ -43,7 +43,7 @@ function Invoke-PublishedCliVerification {
     [void][IO.Directory]::CreateDirectory($tempRoot)
     try {
         Invoke-RequiredProcess -FilePath 'cargo' -ArgumentList @('install', 'truss-rs-cli', '--version', $Release.Version, '--locked', '--root', $installRoot, '--force') -WorkingDirectory $script:RepoRoot -FailureMessage 'Could not install the published Truss CLI for verification.' | Out-Host
-        $executableName = if ($IsWindows) { 'truss.exe' } else { 'truss' }
+        $executableName = if ($IsWindows) { 'truss-rs.exe' } else { 'truss-rs' }
         $trussPath = Join-Path $installRoot "bin/$executableName"
         if (-not (Test-Path -LiteralPath $trussPath -PathType Leaf)) { throw "Installed CLI executable was not found at '$trussPath'." }
         $verificationScript = Join-Path $script:RepoRoot 'scripts/verify-generated-app.ps1'
@@ -66,7 +66,18 @@ function Invoke-ReleaseSequence {
     for ($index = 0; $index -lt $Release.Packages.Count; $index++) {
         $package = $Release.Packages[$index]
         $checksumProperty = $State.PackageChecksums.PSObject.Properties[$package.name]
-        $checksum = if ($checksumProperty) { $checksumProperty.Value } else { $State.PackageChecksums[$package.name] }
+        $currentChecksum = Get-LivePackageChecksum -PackageName $package.name -Version $Release.Version
+        if ($checksumProperty) {
+            if ($currentChecksum -ne $checksumProperty.Value) {
+                throw "Local archive for $($package.name) differs from the checksum saved for this release. Refusing to continue."
+            }
+            $checksum = $checksumProperty.Value
+        }
+        else {
+            $checksum = $currentChecksum
+            $State.PackageChecksums | Add-Member -MemberType NoteProperty -Name $package.name -Value $checksum -Force
+            Update-ReleaseProgress -State $State
+        }
         $position = $index + 1
         if (Get-ReleaseRegistryPackageState -Package $package -Release $Release -ExpectedChecksum $checksum) {
             Add-PublishedPackage -State $State -PackageName $package.name
@@ -106,6 +117,7 @@ function Invoke-ReleaseSequence {
     Write-Host "  Git tag: https://github.com/$script:RepositorySlug/releases/tag/$($Release.Tag)"
     Write-Host "  GitHub:  https://github.com/$script:RepositorySlug/releases/tag/$($Release.Tag)"
     Write-Host '  Install: cargo install truss-rs-cli --locked'
+    Write-Host '  Command: truss-rs new my-api'
     Write-Host "  Website status draft: $statusProposal"
 }
 
@@ -116,9 +128,10 @@ function Invoke-LivePublish {
     $commit = Assert-LiveRepositoryState
     Assert-ReleaseTagAndGithubState -Release $release
     Assert-InitialCrateNamesAreAvailable -Release $release -Token $token
-    $checksums = Invoke-CompleteVerification -Release $release
+    $null = Invoke-CompleteVerification -Release $release
     Assert-RegistryPreflight -Release $release
-    $state = New-ReleaseProgress -Release $release -Commit $commit -Checksums $checksums
+    Archive-ObsoleteReleaseProgress -Version $release.Version
+    $state = New-ReleaseProgress -Release $release -Commit $commit
     Save-ReleaseState -State $state
     Show-ReleaseSummary -Release $release -Mode 'AUTOMATIC PUBLISH'
     Invoke-ReleaseSequence -Release $release -State $state -Token $token
@@ -130,7 +143,8 @@ function Invoke-ResumePublish {
     $release = Get-ReleaseMetadata
     $commit = Assert-LiveRepositoryState
     $state = Read-ReleaseState -Version $release.Version
-    Assert-ReleaseProgress -State $state -Release $release -Commit $commit -Checksums (Invoke-CompleteVerification -Release $release)
+    Assert-ReleaseProgress -State $state -Release $release -Commit $commit
+    $null = Invoke-CompleteVerification -Release $release
     Show-ReleaseSummary -Release $release -Mode 'AUTOMATIC RESUME'
     Invoke-ReleaseSequence -Release $release -State $state -Token $token
 }

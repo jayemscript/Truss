@@ -1,4 +1,4 @@
-//! Command-line parser and dispatcher for the `truss` executable.
+//! Command-line parser and dispatcher for the `truss-rs` executable.
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -7,7 +7,7 @@ use crate::commands;
 
 #[derive(Parser)]
 #[command(
-    name = "truss",
+    name = "truss-rs",
     version,
     about = "Generate a modular Rust backend application"
 )]
@@ -69,8 +69,8 @@ mod tests {
 
     #[test]
     fn accepts_run_with_the_standalone_starter() {
-        let cli =
-            Cli::try_parse_from(["truss", "new", "sample-api", "--standalone", "--run"]).unwrap();
+        let cli = Cli::try_parse_from(["truss-rs", "new", "sample-api", "--standalone", "--run"])
+            .unwrap();
         assert!(matches!(
             cli.command,
             Some(Command::New {

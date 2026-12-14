@@ -3,7 +3,7 @@ use assert_cmd::Command;
 #[test]
 fn generates_modular_application_by_default() {
     let temp = tempfile::tempdir().unwrap();
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(temp.path())
         .args(["new", "my-api"])
@@ -28,7 +28,7 @@ fn generates_modular_application_by_default() {
 #[test]
 fn generates_standalone_axum_starter_when_requested() {
     let temp = tempfile::tempdir().unwrap();
-    Command::cargo_bin("truss")
+    Command::cargo_bin("truss-rs")
         .unwrap()
         .current_dir(temp.path())
         .args(["new", "standalone-api", "--standalone"])

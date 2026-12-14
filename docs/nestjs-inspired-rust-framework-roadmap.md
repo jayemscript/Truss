@@ -23,7 +23,7 @@ This file is the roadmap index. Each release has a separate document with its de
 
 ## Package architecture
 
-Keep the existing `truss-rs-cli` package at the repository root. Its executable remains `truss`, and `cargo install --path . --locked` remains the source-install workflow. Add framework workspace members under `crates/` when their roadmap milestone begins.
+Keep the existing `truss-rs-cli` package at the repository root. Its executable is `truss-rs`, and `cargo install --path . --locked` remains the source-install workflow. Add framework workspace members under `crates/` when their roadmap milestone begins.
 
 The public application package is `truss-rs`, with the Rust library target named `truss`, so applications can use `use truss::prelude::*;`. It re-exports common APIs and enables Axum support by default. Applications and extensions can use `truss-rs-core` for framework-neutral types and `truss-rs-axum` for HTTP integration. Core remains independent of HTTP. These v0.2.0 packages are implemented in the repository and await publication.
 

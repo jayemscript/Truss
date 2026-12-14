@@ -1,6 +1,6 @@
 # {{project_name}}
 
-A modular Truss application generated with the `truss` CLI.
+A modular Truss application generated with the `truss-rs` CLI.
 
 ## Run
 
@@ -13,7 +13,7 @@ The application serves `GET /health` and returns `{"status":"ok"}`. Set `HOST` a
 ## Add a module
 
 ```bash
-truss generate module messages
+truss-rs generate module messages
 ```
 
 The generated module is registered in `src/modules/mod.rs` and serves `GET /messages`.

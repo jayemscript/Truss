@@ -33,9 +33,9 @@ truss-rs-axum = { path = "crates/truss-rs-axum", version = "0.2.0" }
 tower = { version = "0.5", features = ["util"] }
 
 [[bin]]
-name = "truss"
+name = "truss-rs"
 path = "src/main.rs"
-# The CLI has user documentation in README.md; reserve Rustdoc's `truss` path for the facade.
+# CLI usage is documented in README.md and its --help output.
 doc = false
 
 [[test]]

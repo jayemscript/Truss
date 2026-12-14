@@ -25,13 +25,13 @@ const repositoryFiles: Record<string, string> = {
 };
 
 export const commands = [
-  { command: "truss --help", description: "Show command help." },
-  { command: "truss --version", description: "Print the installed version." },
-  { command: "truss new <app>", description: "Generate a modular Truss application." },
-  { command: "truss new <app> --run", description: "Generate and start an application." },
-  { command: "truss new <app> --standalone", description: "Generate the standalone Axum starter." },
-  { command: "truss generate module <name>", description: "Generate and register a feature module." },
-  { command: "truss g module <name>", description: "Short alias for module generation." },
+  { command: "truss-rs --help", description: "Show command help." },
+  { command: "truss-rs --version", description: "Print the installed version." },
+  { command: "truss-rs new <app>", description: "Generate a modular Truss application." },
+  { command: "truss-rs new <app> --run", description: "Generate and start an application." },
+  { command: "truss-rs new <app> --standalone", description: "Generate the standalone Axum starter." },
+  { command: "truss-rs generate module <name>", description: "Generate and register a feature module." },
+  { command: "truss-rs g module <name>", description: "Short alias for module generation." },
 ];
 
 function readRepositoryFile(path: string) {
