@@ -13,26 +13,25 @@ export const commands = [
   },
 ];
 export function getRoadmap() {
-  const source = readFileSync(
-    join(
-      process.cwd(),
-      "..",
-      "docs",
-      "nestjs-inspired-rust-framework-roadmap.md",
-    ),
-    "utf8",
-  );
+  const docsRoot = join(process.cwd(), "..", "docs");
+  const source = readFileSync(join(docsRoot, "nestjs-inspired-rust-framework-roadmap.md"), "utf8");
   const rows = [
-    ...source.matchAll(/^\|\s*`([^`]+)`\s*\|\s*([^|]+)\|\s*([^|]+)\|$/gm),
+    ...source.matchAll(/^\|\s*`([^`]+)`\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|$/gm),
   ];
   return rows.map((row) => {
     const version = row[1];
-    const headingStart = source.indexOf(`## ${version} —`);
-    if (headingStart < 0) return null;
-    const nextHeading = source.indexOf("\n## ", headingStart + 1);
-    const section = source.slice(headingStart, nextHeading < 0 ? undefined : nextHeading);
+    const filename = `${version}.md`;
+    const releasePath = join(docsRoot, "roadmap", "releases", filename);
+    let section: string;
+    try {
+      section = readFileSync(releasePath, "utf8");
+    } catch {
+      return null;
+    }
     const features = [...section.matchAll(/^- \[([ x])\] (.+)$/gm)].map((match) => ({ complete: match[1] === "x", text: match[2] }));
     const release = section.match(/\*\*Release when\*\* (.+)/);
-    return { version, title: row[2].trim(), description: row[3].trim(), status: version === "v0.1.0" ? "Available from source" : "Planned", features, releaseCriteria: release?.[1] ?? null };
+    const packages = row[4].trim().replaceAll("`", "");
+    const title = section.match(/^## [^—]+—\s*(.+)$/m)?.[1]?.trim() ?? row[2].trim();
+    return { version, title, description: row[3].trim(), packages, status: version === "v0.1.0" ? "Available from source" : "Planned", features, releaseCriteria: release?.[1] ?? null };
   }).filter((release): release is NonNullable<typeof release> => release !== null);
 }
