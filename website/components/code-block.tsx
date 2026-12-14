@@ -13,7 +13,9 @@ async function highlight(code: string, lang: string) {
   "use cache";
   return codeToHtml(code, {
     lang,
-    themes: { light: "github-light", dark: "github-dark" },
+    // Code panels stay dark in both site themes, so use a matching palette
+    // instead of applying light-theme token colors to a dark background.
+    theme: "github-dark",
   });
 }
 export async function Code({
