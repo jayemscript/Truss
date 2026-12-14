@@ -1,0 +1,11 @@
+[package]
+name = "truss-rs-core"
+version = "0.2.0"
+edition = "2024"
+description = "HTTP-independent application and module contracts for Truss"
+license = "Apache-2.0"
+repository = "https://github.com/jayemscript/Truss"
+
+[lib]
+name = "truss_rs_core"
+path = "src/lib.rs"

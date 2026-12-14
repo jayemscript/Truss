@@ -22,5 +22,8 @@ jobs:
       - run: cargo check --workspace --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - run: cargo test --manifest-path examples/modular-app/Cargo.toml --locked
+      - run: cargo build --manifest-path examples/modular-app/Cargo.toml --locked
       - run: cargo build --release --locked
+      - run: cargo package --workspace --no-verify --locked --allow-dirty
       - run: cargo package --locked --allow-dirty

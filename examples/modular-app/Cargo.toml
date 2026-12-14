@@ -1,0 +1,13 @@
+[package]
+name = "modular-app-example"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+messages-feature = { path = "../messages-feature", version = "0.1.0" }
+truss-rs = { path = "../../crates/truss-rs", version = "0.2.0" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

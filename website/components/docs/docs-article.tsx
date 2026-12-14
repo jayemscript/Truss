@@ -3,8 +3,8 @@ import { nav } from "@/lib/navigation";
 import Link from "next/link";
 
 const toc: Record<string, string[]> = {
-  "/docs/getting-started": ["Prerequisites", "Install Truss", "Generate and run", "Check the endpoint", "Configure the listener", "Optional Make commands"],
-  "/docs/concepts": ["What Truss gives you today", "A route in the generated app", "Project structure", "Coming in later releases"],
+  "/docs/getting-started": ["Prerequisites", "Install Truss from source", "Try it outside the checkout", "Check the endpoint", "Configure the listener", "Optional Make commands"],
+  "/docs/concepts": ["Truss today", "Cargo packages and crates", "Planned workspace", "External feature crates", "Routes in the v0.1.0 starter", "Package versioning"],
   "/docs/cli": ["Commands", "Create a project", "Generate and run", "Make commands", "Planned CLI"],
   "/docs/roadmap": ["Release overview"],
 };

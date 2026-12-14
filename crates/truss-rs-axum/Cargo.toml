@@ -1,0 +1,15 @@
+[package]
+name = "truss-rs-axum"
+version = "0.2.0"
+edition = "2024"
+description = "Axum adapter for the Truss Rust backend framework"
+license = "Apache-2.0"
+repository = "https://github.com/jayemscript/Truss"
+
+[dependencies]
+axum = { workspace = true }
+truss-rs-core = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+tower = { workspace = true }

@@ -1,0 +1,8 @@
+[package]
+name = "messages-feature"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+truss-rs = { path = "../../crates/truss-rs", version = "0.2.0" }

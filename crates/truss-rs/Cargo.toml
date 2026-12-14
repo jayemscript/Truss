@@ -1,0 +1,19 @@
+[package]
+name = "truss-rs"
+version = "0.2.0"
+edition = "2024"
+description = "Public application facade for the Truss Rust backend framework"
+license = "Apache-2.0"
+repository = "https://github.com/jayemscript/Truss"
+
+[lib]
+name = "truss"
+path = "src/lib.rs"
+
+[features]
+default = ["axum"]
+axum = ["dep:truss-rs-axum"]
+
+[dependencies]
+truss-rs-core = { workspace = true }
+truss-rs-axum = { workspace = true, optional = true }
