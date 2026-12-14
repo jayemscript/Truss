@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 py-24"><p className="font-mono text-sm text-primary">404 · route not found</p><h1 className="mt-4 text-4xl font-bold">This page isn’t in the docs.</h1><p className="mt-4 leading-7 text-muted">The link may be out of date, or the page may have moved.</p><Link className="mt-8 w-fit rounded-xl bg-primary px-5 py-3 font-semibold text-white" href="/">Return to Truss</Link></main>}
